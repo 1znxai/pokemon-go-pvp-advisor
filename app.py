@@ -30,12 +30,18 @@ def member_label(member):
     return f"{member['name_zh']} · {member['name']} · #{member['rank']}"
 
 
+def move_label(name):
+    translation = snapshot["move_names_zh"].get(name)
+    return f"{translation}（{name}）" if translation else name
+
+
 def team_rows(team):
     return [
         {
             "寶可夢": member["name_zh"], "英文": member["name"], "排名": member["rank"],
             "屬性": type_labels(member["types"]), "模擬分數": member["score"],
-            "一般招式": member["fast"], "特殊招式": "、".join(member["charged"]),
+            "一般招式": move_label(member["fast"]),
+            "特殊招式": " ／ ".join(move_label(name) for name in member["charged"]),
         }
         for member in team
     ]

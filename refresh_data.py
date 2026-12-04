@@ -53,6 +53,36 @@ def chinese_name(name, dex, translations):
     return translations[dex] + "".join(f"（{FORM_NAMES.get(form, form)}）" for form in forms)
 
 
+MOVE_VARIANTS = {
+    "Burn": "火", "Chill": "冰", "Douse": "水", "Normal": "一般", "Shock": "電",
+}
+
+
+def move_names_zh(source, names):
+    def normalized(name):
+        return re.sub(r"[^a-z0-9]", "", name.lower())
+
+    rows = list(csv.DictReader(StringIO(source)))
+    chinese = {row["move_id"]: row["name"] for row in rows if row["local_language_id"] == "4"}
+    by_english = {
+        normalized(row["name"]): chinese[row["move_id"]]
+        for row in rows
+        if row["local_language_id"] == "9" and row["move_id"] in chinese
+    }
+    translations = {}
+    for name in sorted(names):
+        base, separator, variant = name.partition(" (")
+        label = by_english.get(normalized(name))
+        if label is None and separator:
+            label = by_english.get(normalized(base))
+            form = variant.removesuffix(")")
+            kind = TYPE_NAMES.get(form.lower()) or MOVE_VARIANTS.get(form)
+            label = f"{label}（{kind}）" if label and kind else None
+        if label:
+            translations[name] = label
+    return translations
+
+
 def build_snapshot(rankings, pokemon, moves, translations):
     by_species = {row["speciesId"]: row for row in pokemon}
     by_move = {row["moveId"]: row for row in moves}
@@ -102,9 +132,11 @@ def main():
     args = parser.parse_args()
     urls = {f"{name}.json": f"{BASE}/{args.ref}/src/data/{path}" for name, path in FILES.items()}
     names_file = "pokemon_species_names.csv"
-    urls[names_file] = (
-        f"https://raw.githubusercontent.com/PokeAPI/pokeapi/{args.names_ref}/data/v2/csv/{names_file}"
-    )
+    move_names_file = "move_names.csv"
+    for filename in (names_file, move_names_file):
+        urls[filename] = (
+            f"https://raw.githubusercontent.com/PokeAPI/pokeapi/{args.names_ref}/data/v2/csv/{filename}"
+        )
     source_data = {}
     for name, url in urls.items():
         if args.source_dir:
@@ -121,15 +153,24 @@ def main():
     pokemon = json.loads(source_data["pokemon.json"])
     moves = json.loads(source_data["moves.json"])
     retrieved = datetime.now(ZoneInfo("Asia/Taipei")).date()
+    leagues = {
+        cp: build_snapshot(json.loads(source_data[f"rankings-{cp}.json"]),
+                           pokemon, moves, translations)
+        for cp in LEAGUES
+    }
+    used_moves = {
+        name for rows in leagues.values() for row in rows for name in (row["fast"], *row["charged"])
+    }
+    localized_moves = move_names_zh(source_data[move_names_file], used_moves)
+    untranslated = used_moves - localized_moves.keys()
+    if untranslated:
+        print("Moves displayed in English until translated:", ", ".join(sorted(untranslated)))
     snapshot = {
         "date": retrieved.isoformat(),
         "version_date": (args.as_of or retrieved).isoformat(),
         "sources": urls,
-        "leagues": {
-            cp: build_snapshot(json.loads(source_data[f"rankings-{cp}.json"]),
-                               pokemon, moves, translations)
-            for cp in LEAGUES
-        },
+        "leagues": leagues,
+        "move_names_zh": localized_moves,
     }
     with NamedTemporaryFile("w", encoding="utf-8", dir=DESTINATION.parent,
                             delete=False) as file:
