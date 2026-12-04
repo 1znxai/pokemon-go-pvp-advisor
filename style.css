@@ -1,0 +1,107 @@
+:root {
+    --paper: #f4f2e9;
+    --ink: #161617;
+    --border: #515052;
+    --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+}
+
+[data-testid="stHeader"] { background: #101011; }
+[data-testid="stMainBlockContainer"] { max-width: 58rem; padding-top: 3.8rem; }
+[data-testid="stAppViewContainer"] {
+    background-color: #101011;
+    background-image: radial-gradient(#252526 0.7px, transparent 0.7px);
+    background-size: 8px 8px;
+}
+
+.console-title {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.3rem 1.5rem;
+    border: 2px solid var(--paper);
+    background: #181819;
+    box-shadow: 4px 4px 0 #555456;
+    margin: 0 4px 0.7rem 0;
+}
+
+.console-title h1 { padding: 0; margin: 0; font-size: clamp(1.45rem, 4.5vw, 2.6rem); }
+.console-title p { margin: 0.25rem 0 0; color: #cdcbc3; }
+.pixel-mark {
+    display: grid;
+    flex: 0 0 32px;
+    width: 32px;
+    height: 32px;
+    grid-template-columns: repeat(8, 1fr);
+    grid-template-rows: repeat(8, 1fr);
+}
+.pixel-mark .lit { background: var(--paper); }
+.pixel-mark .accent { background: #d98173; }
+
+[data-testid="stRadio"] [role="radiogroup"] { gap: 0.4rem; flex-wrap: wrap; }
+[data-testid="stRadio"] label[data-baseweb="radio"] {
+    background: #202022;
+    border: 1px solid var(--border);
+    padding: 0.2rem 0.6rem;
+    margin: 0;
+}
+[data-testid="stRadio"] label[data-baseweb="radio"]:has(input:checked) {
+    border-color: var(--paper);
+}
+[data-baseweb="select"] > div,
+[data-testid="stExpander"] details,
+[data-testid="stTextInput"] input {
+    border-radius: 0 !important;
+}
+
+[data-testid="stTabs"] button[role="tab"] { font-weight: 700; padding-inline: 1rem; }
+[data-testid="stBaseButton-primary"],
+[data-testid="stBaseButton-primary"] [data-testid="stMarkdownContainer"] p {
+    color: #111111 !important;
+}
+[data-testid="stBaseButton-primary"] {
+    background: #ffffff !important;
+    border: 2px solid #ffffff !important;
+    border-radius: 0 !important;
+    box-shadow: 0 7px 0 #757371;
+    min-height: 3rem;
+    transition: transform 100ms ease, box-shadow 100ms ease, background-color 100ms ease;
+}
+[data-testid="stBaseButton-primary"]:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 9px 0 #757371;
+}
+[data-testid="stBaseButton-primary"]:active {
+    background: #dedede !important;
+    transform: translateY(6px);
+    box-shadow: 0 1px 0 #757371;
+}
+[data-testid="stBaseButton-primary"]:focus-visible { outline: 2px solid #d98173; outline-offset: 4px; }
+
+.team-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.8rem; margin: 0 4px 0.55rem 0; }
+.party-card {
+    background: var(--paper);
+    color: var(--ink);
+    border: 2px solid var(--ink);
+    box-shadow: 4px 4px 0 #636163;
+    min-height: 9rem;
+    padding: 0.8rem 0.9rem;
+}
+.party-card p { margin: 0; }
+.party-card .slot { display: flex; justify-content: space-between; align-items: center; gap: 0.3rem; color: #424143; font-family: var(--mono); font-size: 0.8rem; }
+.party-card .slot-id { border: 1px solid #686668; padding: 0 0.28rem; }
+.party-card .name { margin-top: 0.62rem; font-weight: 800; line-height: 1.23; font-size: 1.16rem; overflow-wrap: anywhere; }
+.party-card .english { color: #565357; font-size: 0.75rem; margin-top: 0.2rem; overflow-wrap: anywhere; }
+.type-list { display: flex; flex-wrap: wrap; gap: 0.32rem; margin-top: 0.64rem; }
+.type-chip { display: inline-flex; align-items: center; gap: 0.3rem; border: 1px solid #8d8984; padding: 0.06rem 0.32rem; font-size: 0.74rem; }
+.type-chip i { display: inline-block; width: 0.53rem; height: 0.53rem; background: var(--type); border: 1px solid #514d4b; }
+@media (max-width: 560px) {
+    [data-testid="stMainBlockContainer"] { padding-top: 3rem; }
+    .console-title { padding: 0.9rem; }
+    .team-grid { grid-template-columns: 1fr; gap: 0.6rem; }
+    .party-card { min-height: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+    [data-testid="stBaseButton-primary"],
+    [data-testid="stBaseButton-primary"]:hover,
+    [data-testid="stBaseButton-primary"]:active { transition: none; transform: none; }
+}

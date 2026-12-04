@@ -1,6 +1,7 @@
-"""Type coverage for Open Great League teams."""
+"""Team recommendations for the three open GO Battle League formats."""
 
-from dataclasses import dataclass
+from functools import lru_cache
+from itertools import combinations
 
 TYPE_NAMES = dict(zip(
     "normal fire water electric grass ice fighting poison ground flying psychic bug rock ghost dragon dark steel fairy".split(),
@@ -51,31 +52,87 @@ def unprotected_weaknesses(team):
     )
 
 
-@dataclass(frozen=True)
-class Recommendation:
-    member: dict
-    covers: tuple
-    remaining: tuple
-    introduced: tuple
+@lru_cache(maxsize=None)
+def defense_profile(types):
+    return tuple(defense_step(attack, types) for attack in TYPE_NAMES)
 
 
-def recommend(pair, candidates):
-    if len(pair) != 2 or pair[0]["dex"] == pair[1]["dex"]:
-        raise ValueError("Choose two different Pokédex species.")
+@lru_cache(maxsize=None)
+def attack_coverage(move_types):
+    return frozenset(
+        kind for kind in TYPE_NAMES
+        if any(defense_step(move, (kind,)) > 0 for move in move_types)
+    )
 
-    selected = {member["dex"] for member in pair}
-    shared = unprotected_weaknesses(pair)
-    results = []
-    for member in candidates:
-        if member["dex"] in selected:
+
+def matchup(member, opponent):
+    """Return offensive and incoming effectiveness, using the listed moves."""
+    outgoing = max(defense_step(move, opponent["types"]) for move in member["move_types"])
+    incoming = max(defense_step(move, member["types"]) for move in opponent["move_types"])
+    return outgoing, incoming
+
+
+def suggest_teams(pokemon, locked=(), preferred=(), opponents=(), limit=3):
+    """Search combinations of ranked candidates and report the best teams."""
+    selected = {member["dex"] for member in locked}
+    eligible = [member for member in pokemon if member["dex"] not in selected]
+    candidate_lists = [eligible[:36]]
+    for kind in preferred:
+        candidate_lists.append([member for member in eligible if kind in member["types"]][:10])
+    for opponent in opponents:
+        candidate_lists.append(sorted(eligible, key=lambda member: (
+            matchup(member, opponent)[1] > 0,
+            -matchup(member, opponent)[0],
+            member["rank"],
+        ))[:10])
+    pool = {member["id"]: member for group in candidate_lists for member in group}
+
+    profiles = {
+        member["id"]: (
+            defense_profile(tuple(member["types"])),
+            attack_coverage(tuple(member["move_types"])),
+            [matchup(member, opponent) for opponent in opponents],
+        )
+        for member in [*locked, *pool.values()]
+    }
+
+    wanted = set(preferred)
+    locked_defenses = [profiles[member["id"]][0] for member in locked]
+    ranked = []
+    for additions in combinations(pool.values(), 3 - len(locked)):
+        team = (*locked, *additions)
+        if len({member["dex"] for member in team}) != 3:
             continue
-        remaining = unprotected_weaknesses([*pair, member])
-        results.append(Recommendation(
-            member=member,
-            covers=tuple(kind for kind in shared if kind not in remaining),
-            remaining=remaining,
-            introduced=tuple(kind for kind in remaining if kind not in shared),
-        ))
-    return sorted(results, key=lambda item: (
-        -len(item.covers), len(item.introduced), item.member["rank"]
-    ))
+        types = {kind for member in team for kind in member["types"]}
+        if not wanted.issubset(types):
+            continue
+        defenses, attacks, matchups = zip(*(profiles[member["id"]] for member in team))
+        team_defenses = tuple(zip(*defenses))
+        weak = sum(min(steps) >= 0 and sum(step > 0 for step in steps) >= 2
+                   for steps in team_defenses)
+        uncovered = sum(min(steps) > 0 for steps in team_defenses)
+        locked_gaps = sum(
+            min(steps) >= 0 and any(profile[index] > 0 for profile in locked_defenses)
+            for index, steps in enumerate(team_defenses)
+        )
+        no_attack = sum(not any(outgoing > 0 for outgoing, _ in match)
+                        for match in zip(*matchups))
+        no_answer = sum(not any(outgoing > 0 and incoming <= 0 for outgoing, incoming in match)
+                        for match in zip(*matchups))
+        key = (
+            no_attack, no_answer, weak, locked_gaps, uncovered,
+            sum(member["rank"] for member in team),
+            -len(frozenset.union(*attacks)), -len(types),
+        )
+        ranked.append((key, team))
+
+    distinct = set()
+    results = []
+    for _, team in sorted(ranked, key=lambda item: item[0]):
+        species = frozenset(member["dex"] for member in team)
+        if species not in distinct:
+            results.append(team)
+            distinct.add(species)
+        if len(results) == limit:
+            break
+    return results
