@@ -18,14 +18,31 @@
     align-items: center;
     gap: 1rem;
     padding: 1.3rem 1.5rem;
-    border: 2px solid var(--paper);
-    background: #181819;
-    box-shadow: 4px 4px 0 #555456;
+    border: 3px solid #5b5a5c;
+    background-color: #19191a;
+    background-image: repeating-linear-gradient(
+        0deg, transparent 0 4px, #ffffff0b 4px 5px
+    );
+    box-shadow: inset 0 0 0 2px #0b0b0c, inset 0 0 0 3px #393839, 5px 5px 0 #080809;
     margin: 0 4px 0.7rem 0;
 }
 
-.console-title h1 { padding: 0; margin: 0; font-size: clamp(1.45rem, 4.5vw, 2.6rem); }
-.console-title p { margin: 0.25rem 0 0; color: #cdcbc3; }
+.console-title h1 {
+    padding: 0;
+    margin: 0;
+    font-family: var(--mono);
+    font-size: clamp(1.55rem, 6vw, 3rem);
+    letter-spacing: -0.06em;
+    text-shadow: 2px 2px 0 #666466;
+}
+.console-title p {
+    margin: 0.25rem 0 0;
+    color: #cdcbc3;
+    font-family: var(--mono);
+    font-size: clamp(0.78rem, 2.4vw, 0.95rem);
+    font-weight: 600;
+    letter-spacing: 0.16em;
+}
 .pixel-mark {
     display: grid;
     flex: 0 0 32px;
@@ -33,6 +50,9 @@
     height: 32px;
     grid-template-columns: repeat(8, 1fr);
     grid-template-rows: repeat(8, 1fr);
+    outline: 2px solid #3d3c3d;
+    outline-offset: 5px;
+    margin: 0.35rem;
 }
 .pixel-mark .lit { background: var(--paper); }
 .pixel-mark .accent { background: #d98173; }
@@ -41,7 +61,8 @@
 [data-testid="stRadio"] label[data-baseweb="radio"] {
     background: #202022;
     border: 1px solid var(--border);
-    padding: 0.2rem 0.6rem;
+    box-shadow: 0 3px 0 #0a0a0a;
+    padding: 0.25rem 0.65rem;
     margin: 0;
 }
 [data-testid="stRadio"] label[data-baseweb="radio"]:has(input:checked) {

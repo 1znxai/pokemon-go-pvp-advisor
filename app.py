@@ -112,7 +112,7 @@ def league_recommendations(members, locked_ids, preferred, opponent_ids):
     )
 
 
-st.set_page_config(page_title="寶可夢 GO PvP 組隊助手", layout="centered")
+st.set_page_config(page_title="Pokémon GO Team Advisor", layout="centered")
 snapshot = json.loads(SNAPSHOT.read_text(encoding="utf-8"))
 
 styles = (Path(__file__).parent / "style.css").read_text(encoding="utf-8")
@@ -124,7 +124,7 @@ pixels = "".join(
 st.markdown(
     '<header class="console-title">'
     f'<div class="pixel-mark" aria-hidden="true">{pixels}</div>'
-    '<div><h1>寶可夢 GO 組隊助手</h1><p>選一隻想用的寶可夢，看看牠適合跟誰搭配。</p></div>'
+    '<div><h1>Pokémon GO</h1><p>Team Advisor</p></div>'
     '</header>',
     unsafe_allow_html=True,
 )
@@ -132,7 +132,8 @@ cp = st.radio("聯盟", list(LEAGUES), format_func=LEAGUES.get, horizontal=True)
 pokemon = snapshot["leagues"][cp]
 by_id = {member["id"]: member for member in pokemon}
 source = f"https://pvpoke.com/rankings/all/{cp}/overall/"
-st.caption(f"{RULES[cp]} · 資料擷取 {snapshot['date']} · [PvPoke 排名]({source})")
+version_date = snapshot.get("version_date", snapshot["date"])
+st.caption(f"{RULES[cp]} · 資料版本 {version_date} · [PvPoke 資料來源]({source})")
 builder_tab, rankings_tab = st.tabs(["組隊", "查排名"])
 
 with builder_tab:

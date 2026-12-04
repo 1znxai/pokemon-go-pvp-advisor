@@ -1,4 +1,4 @@
-# 寶可夢 GO PvP 組隊助手
+# Pokémon GO Team Advisor
 
 用繁體中文查聯盟排名與配招。指定想用的隊員、希望隊伍具備的屬性，或可能遇到的對手，工具會推薦三人隊並解釋屬性補位。
 
@@ -37,7 +37,7 @@ python -m streamlit run app.py
 
 - [PvPoke](https://github.com/pvpoke/pvpoke) 提供各聯盟的模擬排名、寶可夢屬性與配招。授權見 [PvPoke-LICENSE.txt](data/PvPoke-LICENSE.txt)。
 - [PokeAPI](https://github.com/PokeAPI/pokeapi) 提供繁體中文物種名稱。型態後綴由本專題補上，英文名稱可用來核對。
-- [data/leagues.json](data/leagues.json) 儲存資料擷取日期和來源版本，應用程式可離線使用。PvPoke 使用 `10000` 作為大師聯盟的資料鍵，遊戲規則為 CP 無上限。
-- 執行 `python refresh_data.py` 更新資料。可用 `--ref <commit>` 與 `--names-ref <commit>` 固定來源版本。
+- [data/leagues.json](data/leagues.json) 儲存資料版本日期、實際擷取日期與來源版本，應用程式可離線使用。PvPoke 使用 `10000` 作為大師聯盟的資料鍵，遊戲規則為 CP 無上限。
+- 執行 `python refresh_data.py` 更新資料。可用 `--ref <commit>` 與 `--names-ref <commit>` 固定來源版本。若使用歷史版本，可再指定 `--as-of YYYY-MM-DD`。
 
 Pokémon 與 Pokémon GO 為相關權利人所有。本專題為非官方的課程作品。

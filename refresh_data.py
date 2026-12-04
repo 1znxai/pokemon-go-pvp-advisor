@@ -4,7 +4,7 @@ import argparse
 import csv
 from io import StringIO
 import re
-from datetime import datetime
+from datetime import date, datetime
 import json
 from pathlib import Path
 from tempfile import NamedTemporaryFile
@@ -97,6 +97,8 @@ def main():
     parser.add_argument("--ref", default="master", help="PvPoke Git ref")
     parser.add_argument("--names-ref", default="master", help="PokeAPI Git ref")
     parser.add_argument("--source-dir", type=Path, help="Read source files from a local directory")
+    parser.add_argument("--as-of", type=date.fromisoformat,
+                        help="Taipei date represented by the selected source revisions")
     args = parser.parse_args()
     urls = {f"{name}.json": f"{BASE}/{args.ref}/src/data/{path}" for name, path in FILES.items()}
     names_file = "pokemon_species_names.csv"
@@ -118,8 +120,10 @@ def main():
     }
     pokemon = json.loads(source_data["pokemon.json"])
     moves = json.loads(source_data["moves.json"])
+    retrieved = datetime.now(ZoneInfo("Asia/Taipei")).date()
     snapshot = {
-        "date": datetime.now(ZoneInfo("Asia/Taipei")).date().isoformat(),
+        "date": retrieved.isoformat(),
+        "version_date": (args.as_of or retrieved).isoformat(),
         "sources": urls,
         "leagues": {
             cp: build_snapshot(json.loads(source_data[f"rankings-{cp}.json"]),
